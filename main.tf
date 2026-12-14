@@ -1,5 +1,5 @@
 terraform {
-  required_version = ">= 1.0"
+  required_version = ">= 1.1"
   required_providers {
     aws = {
       source  = "hashicorp/aws"
@@ -73,26 +73,36 @@ resource "aws_cloudfront_distribution" "demo_cf" {
   }
 }
 
-resource "aws_s3_bucket_policy" "demo_cloudfront_read" {
-  bucket = aws_s3_bucket.demo_bucket.id
+data "aws_iam_policy_document" "demo_policy_document" {
+  statement {
+    sid       = "AllowCloudFrontRead"
+    effect    = "Allow"
+    actions   = ["s3:GetObject"]
+    resources = ["${aws_s3_bucket.demo_bucket.arn}/*"]
 
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [{
-      Sid       = "AllowCloudFrontRead"
-      Effect    = "Allow"
-      Principal = { Service = "cloudfront.amazonaws.com" }
-      Action    = "s3:GetObject"
-      Resource  = "${aws_s3_bucket.demo_bucket.arn}/*"
-      Condition = {
-        StringEquals = {
-          "AWS:SourceArn" = aws_cloudfront_distribution.demo_cf.arn
-        }
-      }
-    }]
-  })
+    principals {
+      type        = "Service"
+      identifiers = ["cloudfront.amazonaws.com"]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "aws:SourceArn"
+      values   = [aws_cloudfront_distribution.demo_cf.arn]
+    }
+  }
+}
+
+resource "aws_s3_bucket_policy" "bucket_policy" {
+  bucket = aws_s3_bucket.demo_bucket.id
+  policy = data.aws_iam_policy_document.demo_policy_document.json
 
   depends_on = [aws_s3_bucket_public_access_block.block_public_access]
+}
+
+moved {
+  from = aws_s3_bucket_policy.demo_cloudfront_read
+  to   = aws_s3_bucket_policy.bucket_policy
 }
 
 output "cloudfront_url" {
