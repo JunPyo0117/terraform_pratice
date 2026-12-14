@@ -133,9 +133,10 @@ resource "aws_security_group" "demo_ec2_sg" {
 }
 
 resource "aws_instance" "demo_ec2" {
+  for_each                    = toset(["1", "2"])
   ami                         = data.aws_ami.ubuntu.id
   instance_type               = "t2.micro"
-  subnet_id                   = module.vpc.private_subnets[0]
+  subnet_id                   = module.vpc.private_subnets[tonumber(each.key) % 2]
   associate_public_ip_address = false
   vpc_security_group_ids      = [aws_security_group.demo_ec2_sg.id]
 
@@ -149,6 +150,11 @@ resource "aws_instance" "demo_ec2" {
   USER_DATA
 
   depends_on = [module.vpc]
+}
+
+moved {
+  from = aws_instance.demo_ec2
+  to   = aws_instance.demo_ec2["2"]
 }
 
 resource "aws_lb" "demo_alb" {
@@ -174,9 +180,15 @@ resource "aws_lb_target_group" "demo_tg_80" {
 }
 
 resource "aws_lb_target_group_attachment" "demo_alb_tg_attachment" {
+  for_each         = aws_instance.demo_ec2
   target_group_arn = aws_lb_target_group.demo_tg_80.arn
-  target_id        = aws_instance.demo_ec2.id
+  target_id        = each.value.id
   port             = 80
+}
+
+moved {
+  from = aws_lb_target_group_attachment.demo_alb_tg_attachment
+  to   = aws_lb_target_group_attachment.demo_alb_tg_attachment["2"]
 }
 
 resource "aws_lb_listener" "demo_listener" {
