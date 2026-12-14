@@ -24,12 +24,16 @@ resource "aws_s3_bucket_public_access_block" "block_public_access" {
   restrict_public_buckets = true
 }
 
-resource "aws_s3_object" "demo_index" {
+resource "aws_s3_object" "demo_object" {
   bucket       = aws_s3_bucket.demo_bucket.id
   key          = "index.html"
-  source       = "${path.module}/index.html"
-  source_hash  = filemd5("${path.module}/index.html")
-  content_type = "text/html; charset=utf-8"
+  content      = "Hello World!"
+  content_type = "text/html"
+}
+
+moved {
+  from = aws_s3_object.demo_index
+  to   = aws_s3_object.demo_object
 }
 
 resource "aws_cloudfront_origin_access_control" "demo_oac" {
@@ -45,7 +49,7 @@ data "aws_cloudfront_cache_policy" "demo_cache_policy" {
 
 resource "aws_cloudfront_distribution" "demo_cf" {
   enabled             = true
-  default_root_object = aws_s3_object.demo_index.key
+  default_root_object = aws_s3_object.demo_object.key
 
   origin {
     origin_id                = aws_s3_bucket.demo_bucket.id
