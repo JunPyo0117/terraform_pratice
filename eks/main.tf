@@ -50,6 +50,18 @@ moved {
   to   = module.demo_network.module.demo_vpc
 }
 
+module "demo_eks_2" {
+  source          = "./modules/eks"
+  cluster_name    = "demo-cluster2"
+  cluster_version = "1.35"
+  vpc_id          = module.demo_network.vpc_id
+  subnet_ids      = module.demo_network.private_subnets
+}
+
+output "demo_cluster2_name" {
+  value = module.demo_eks_2.cluster_name
+}
+
 moved {
   from = module.eks
   to   = module.demo_eks.module.eks

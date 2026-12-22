@@ -1,0 +1,2 @@
+public_subnet_id = "subnet-REPLACE_ME"
+allowed_cidrs    = ["203.0.113.10/32"]
