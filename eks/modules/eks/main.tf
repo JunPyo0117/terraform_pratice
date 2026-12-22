@@ -49,9 +49,9 @@ module "eks" {
       iam_role_use_name_prefix   = true
       iam_role_attach_cni_policy = true
 
-      iam_role_additional_policies = {
+      iam_role_additional_policies = merge({
         AmazonEBSCSIDriverPolicy = "arn:aws:iam::aws:policy/service-role/AmazonEBSCSIDriverPolicy"
-      }
+      }, var.node_group_additional_policies)
     }
   }
 }
