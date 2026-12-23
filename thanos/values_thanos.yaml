@@ -6,54 +6,35 @@ objstoreConfig: |-
     region: ap-northeast-2
     aws_sdk_auth: true
 
-bucketCacheConfig: |-
-  type: IN-MEMORY
-  config:
-    max_item_size: 1024KB
-
 query:
   enabled: true
+  logLevel: debug
   dnsDiscovery:
-    sidecarsService: ""
+    enabled: false
   stores:
-    - demo-thanos-kube-prometheu-thanos-discovery.monitoring.svc.cluster.local:10901
+    - thanos-receive.monitoring.svc.cluster.local:10901
   service:
     type: LoadBalancer
 
 queryFrontend:
-  enabled: true
-  extraFlags:
-    - |-
-      --query-range.response-cache-config=type: IN-MEMORY
-      config:
-        max_size: 1024KB
-        max_size_items: 0
-        validity: 30s
-  service:
-    type: LoadBalancer
+  enabled: false
 
 compactor:
-  enabled: true
-  service:
-    type: LoadBalancer
+  enabled: false
 
 storegateway:
-  enabled: true
-  service:
-    type: LoadBalancer
+  enabled: false
 
 ruler:
+  enabled: false
+
+receive:
   enabled: true
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 768Mi
   persistence:
     enabled: false
-  service:
-    type: LoadBalancer
-  alertmanagers:
-    - http://demo-thanos-kube-prometheu-alertmanager.monitoring.svc.cluster.local:9093
-  config: |-
-    groups:
-      - name: example
-        rules:
-          - alert: Down
-            expr: up == 0
-            for: 5s
