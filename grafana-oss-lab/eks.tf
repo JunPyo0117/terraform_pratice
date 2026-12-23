@@ -26,6 +26,17 @@ module "eks" {
   vpc_id     = module.vpc.vpc_id
   subnet_ids = module.vpc.public_subnets
 
+  node_security_group_additional_rules = {
+    ingress_istio_webhook = {
+      description                   = "EKS API server to Istio admission webhook"
+      protocol                      = "tcp"
+      from_port                     = 15017
+      to_port                       = 15017
+      type                          = "ingress"
+      source_cluster_security_group = true
+    }
+  }
+
   cluster_addons = {
     coredns    = {}
     kube-proxy = {}
