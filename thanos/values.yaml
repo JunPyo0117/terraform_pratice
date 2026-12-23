@@ -26,3 +26,8 @@ grafana:
     type: LoadBalancer
   adminUser: admin
   adminPassword: admin
+
+alertmanager:
+  alertmanagerSpec:
+    alertmanagerConfiguration:
+      name: alertmanager-config

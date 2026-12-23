@@ -1,0 +1,25 @@
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: AlertmanagerConfig
+metadata:
+  name: alertmanager-config
+  namespace: monitoring
+spec:
+  route:
+    receiver: slack
+    groupBy: [alertname]
+    groupWait: 10s
+    groupInterval: 10s
+    repeatInterval: 5m
+    routes:
+      - receiver: 'null'
+        matchers:
+          - name: alertname
+            matchType: '=~'
+            value: '^(Kube.*|Watchdog)$'
+  receivers:
+    - name: 'null'
+    - name: slack
+      slackConfigs:
+        - apiURL:
+            name: slack-config
+            key: url

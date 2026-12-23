@@ -1,0 +1,59 @@
+objstoreConfig: |-
+  type: S3
+  config:
+    endpoint: s3.ap-northeast-2.amazonaws.com
+    bucket: demo-thanos-73948216
+    region: ap-northeast-2
+    aws_sdk_auth: true
+
+bucketCacheConfig: |-
+  type: IN-MEMORY
+  config:
+    max_item_size: 1024KB
+
+query:
+  enabled: true
+  dnsDiscovery:
+    sidecarsService: ""
+  stores:
+    - demo-thanos-kube-prometheu-thanos-discovery.monitoring.svc.cluster.local:10901
+  service:
+    type: LoadBalancer
+
+queryFrontend:
+  enabled: true
+  extraFlags:
+    - |-
+      --query-range.response-cache-config=type: IN-MEMORY
+      config:
+        max_size: 1024KB
+        max_size_items: 0
+        validity: 30s
+  service:
+    type: LoadBalancer
+
+compactor:
+  enabled: true
+  service:
+    type: LoadBalancer
+
+storegateway:
+  enabled: true
+  service:
+    type: LoadBalancer
+
+ruler:
+  enabled: true
+  persistence:
+    enabled: false
+  service:
+    type: LoadBalancer
+  alertmanagers:
+    - http://demo-thanos-kube-prometheu-alertmanager.monitoring.svc.cluster.local:9093
+  config: |-
+    groups:
+      - name: example
+        rules:
+          - alert: Down
+            expr: up == 0
+            for: 5s
